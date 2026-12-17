@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Lista Pedido - Cicada 3301</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icono-192.png">
+  <link rel="apple-touch-icon" href="icono-192.png">
+  <meta name="theme-color" content="#EEF0F3">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap');
+
+    :root{
+      --bg: #EEF0F3;
+      --card: #EEF0F3;
+      --ink: #2B2F36;
+      --ink-soft: #868C97;
+      --green: #34C759;
+      --green-deep: #1F6E52;
+      --green-dark: #0E3B2A;
+      --brick: #C0392B;
+      --blue: #007AFF;
+      --shadow-dark: #C8CCD2;
+      --shadow-light: #FFFFFF;
+      --divider: #D4D8DE;
+      --divider-strong: #2B2F36;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .page {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 22px 20px 0;
+    }
+
+    /* HEADER */
+    header {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 24px;
+      min-height: 42px;
+    }
+    .brand { display: flex; align-items: baseline; gap: 6px; }
+    .brand-name {
+      font-family: 'Fraunces', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.2px;
+    }
+    .brand-mark {
+      font-family: 'Fraunces', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.2px;
+    }
+    .brand-underline {
+      width: 0%;
+      height: 2px;
+      background: var(--blue);
+      margin-top: 6px;
+      border-radius: 2px;
+      animation: drawUnderline 0.9s cubic-bezier(.22,1,.36,1) 0.15s forwards;
+    }
+    @keyframes drawUnderline { to { width: 46px; } }
+
+    /* TARJETA DE INFORMACIÓN */
+    .info-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px 22px;
+      margin-bottom: 24px;
+      box-shadow:
+        -5px -5px 14px var(--shadow-light),
+        5px 5px 14px var(--shadow-dark),
+        0 0 0 rgba(0,122,255,0);
+      animation: cardBreathe 5s ease-in-out infinite;
+    }
+    @keyframes cardBreathe {
+      0%, 100% {
+        box-shadow:
+          -5px -5px 14px var(--shadow-light),
+          5px 5px 14px var(--shadow-dark),
+          0 0 0 rgba(0,122,255,0);
+      }
+      50% {
+        box-shadow:
+          -5px -5px 14px var(--shadow-light),
+          5px 5px 14px var(--shadow-dark),
+          0 0 16px rgba(0,122,255,0.12);
+      }
+    }
+    .info-pulperia {
+      font-family: 'Fraunces', serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .info-direccion {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      text-align: center;
+      line-height: 1.4;
+      margin-bottom: 14px;
+    }
+    .info-divider {
+      height: 1px;
+      background: var(--shadow-dark);
+      opacity: 0.4;
+      margin: 14px 0;
+    }
+    .info-contador {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 7px;
+    }
+    .info-contador .num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--blue);
+      display: inline-block;
+      min-width: 1ch;
+    }
+    .info-contador .lbl {
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      align-self: center;
+      animation: livePulse 2.2s ease-out infinite;
+    }
+    @keyframes livePulse {
+      0%   { box-shadow: 0 0 0 0 rgba(52,199,89,0.45); }
+      70%  { box-shadow: 0 0 0 7px rgba(52,199,89,0); }
+      100% { box-shadow: 0 0 0 0 rgba(52,199,89,0); }
+    }
+
+    /* TÍTULO DE LA LISTA */
+    .lista-titulo {
+      text-align: center;
+      font-family: 'Fraunces', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    /* ENCABEZADOS DE LA LISTA */
+    .lista-header {
+      position: relative;
+      border-bottom: 2px solid var(--divider-strong);
+      margin-bottom: 0;
+      height: 32px;
+    }
+    .lista-header .col-cant {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      width: 64px;
+      text-align: center;
+    }
+    .lista-header .col-prod {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .lista-header .col-total {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--blue);
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .lista-header .col-cant span { display: inline-block; }
+
+    .productos-list {
+      list-style: none;
+      margin-bottom: 210px;
+    }
+
+    /* Contenedor de fila */
+    .producto-item {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      border-bottom: 1px solid var(--divider);
+      overflow: hidden;
+      transition: max-height 0.55s ease, opacity 0.45s ease, transform 0.45s ease, padding 0.5s ease;
+      max-height: 60px;
+      touch-action: pan-y;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .producto-item.entrada-simple {
+      opacity: 0;
+      transform: translateY(16px);
+      animation: itemIn 0.65s cubic-bezier(.22,1.12,.4,1) forwards;
+      animation-delay: calc(var(--i, 0) * 110ms);
+    }
+    @keyframes itemIn {
+      from { opacity: 0; transform: translateY(16px); }
+      60%  { opacity: 1; }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .producto-item.saliendo {
+      opacity: 0;
+      max-height: 0;
+      border-bottom-width: 0;
+      transform: translateY(0) scale(0.97);
+    }
+    .producto-item.saliendo .producto-cantidad,
+    .producto-item.saliendo .producto-nombre {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    /* ---------- CONTENIDO DE LA FILA (agrupado para arrastre) ---------- */
+    .producto-contenido {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      will-change: transform;
+      position: relative;
+      z-index: 2;
+      background: var(--bg);
+    }
+    .producto-item.arrastrando .producto-contenido {
+      transition: none;
+    }
+    .producto-item.soltado-antes .producto-contenido {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .producto-item.chupando .producto-contenido {
+      transition: transform 0.5s cubic-bezier(0.4, 0, 0.9, 1);
+    }
+
+    /* ---------- FONDO DEGRADADO ---------- */
+    .producto-fondo-degradado {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        #FFFFFF 0%,
+        #DCE4EF 25%,
+        #7C96B8 55%,
+        #3D5A80 80%,
+        #C0392B 100%
+      );
+    }
+    .producto-item.arrastrando .producto-fondo-degradado,
+    .producto-item.chupando .producto-fondo-degradado {
+      opacity: 1;
+    }
+    .producto-item.activado .producto-fondo-degradado {
+      background: linear-gradient(
+        90deg,
+        #FFFFFF 0%,
+        #C9D4E4 20%,
+        #5C7BA3 50%,
+        #2C4A70 75%,
+        #8B1A0F 95%,
+        #C0392B 100%
+      );
+    }
+
+    .producto-cantidad {
+      font-family: 'Fraunces', serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      width: 64px;
+      flex-shrink: 0;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+      transition: padding 0.5s ease;
+    }
+    .producto-sep {
+      width: 1px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+    .producto-sep .barra {
+      width: 1px;
+      background: var(--divider);
+      margin: 4px 0;
+    }
+    .producto-nombre {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--ink);
+      flex: 1;
+      min-width: 0;
+      word-wrap: break-word;
+      display: flex;
+      align-items: center;
+      padding: 12px 8px 12px 14px;
+      transition: padding 0.5s ease;
+    }
+    .btn-editar {
+      position: relative;
+      overflow: hidden;
+      width: 36px;
+      flex-shrink: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--ink-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      transition: transform 0.18s ease, color 0.18s ease, background 0.18s ease;
+      margin-right: 4px;
+      isolation: isolate;
+    }
+    .btn-editar.girando {
+      transform: rotate(-22deg) scale(0.88);
+      color: var(--blue);
+      background: rgba(0,122,255,0.12);
+    }
+    .btn-editar.sin-costo { color: var(--brick); }
+    .btn-editar .ripple {
+      background: rgba(0,122,255,0.18);
+    }
+
+    /* ---------- MODO CASCADE ---------- */
+    .producto-item.cascade-in {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: cascadeIn 0.45s cubic-bezier(.22,1,.36,1) forwards;
+      animation-delay: calc(var(--i, 0) * 100ms);
+    }
+    @keyframes cascadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- MODO CONSTRUCCIÓN (compatibilidad) ---------- */
+    .producto-item.construccion {
+      border-bottom: none;
+      position: relative;
+    }
+    .linea-h {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 1px;
+      background: var(--divider);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.2s ease;
+    }
+    .linea-h.visible { transform: scaleX(1); }
+
+    .linea-v {
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 0.2s ease;
+    }
+    .linea-v.visible { transform: scaleY(1); }
+
+    .pieza {
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .producto-cantidad.pieza { transform: scale(0.55); }
+    .producto-nombre.pieza { transform: translateX(-8px); }
+    .btn-editar.pieza { transform: scale(0.5) rotate(-12deg); }
+    .pieza.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    .empty-state {
+      padding: 30px 4px;
+      color: var(--ink-soft);
+      font-size: 14px;
+      text-align: center;
+      border-bottom: 1px solid var(--divider);
+      opacity: 0;
+      animation: itemIn 0.5s ease forwards;
+    }
+
+    /* ---------- SKELETON NEUMÓRFICO ---------- */
+    .skeleton-item {
+      display: flex;
+      align-items: stretch;
+      border-bottom: 1px solid var(--divider);
+      max-height: 60px;
+      transition: opacity 0.3s ease;
+    }
+    .skeleton-item.fade-out {
+      opacity: 0;
+    }
+    .skeleton-cant {
+      width: 64px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0;
+    }
+    .skeleton-sep {
+      width: 1px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+    .skeleton-sep .barra {
+      width: 1px;
+      background: var(--divider);
+      margin: 4px 0;
+    }
+    .skeleton-nombre {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      padding: 12px 8px 12px 14px;
+    }
+    .skeleton-bloque {
+      border-radius: 6px;
+      background: var(--divider);
+      animation: skeletonBreathe 1.8s ease-in-out infinite;
+    }
+    .skeleton-cant .skeleton-bloque {
+      width: 20px;
+      height: 14px;
+    }
+    .skeleton-nombre .skeleton-bloque {
+      width: 100%;
+      max-width: 220px;
+      height: 14px;
+    }
+    @keyframes skeletonBreathe {
+      0%, 100% { opacity: 0.45; }
+      50%      { opacity: 0.85; }
+    }
+
+    /* ACCIONES FIJAS ABAJO (3 botones) */
+    .acciones-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--bg);
+      padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 10px;
+    }
+    .acciones-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .btn-accion {
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 0;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      isolation: isolate;
+      white-space: nowrap;
+    }
+    .btn-vaciar {
+      background: var(--card);
+      color: var(--brick);
+      box-shadow:
+        -3px -3px 8px var(--shadow-light),
+        3px 3px 8px var(--shadow-dark);
+    }
+    .btn-vaciar:active {
+      box-shadow:
+        inset -2px -2px 6px var(--shadow-light),
+        inset 2px 2px 6px var(--shadow-dark);
+    }
+    .btn-pdf {
+      background: var(--blue);
+      color: #FFFFFF;
+      box-shadow:
+        -2px -2px 8px rgba(0,122,255,0.25),
+        3px 3px 10px rgba(0,122,255,0.35);
+    }
+    .btn-pdf:active {
+      transform: scale(0.97);
+    }
+    .btn-pdf.exito {
+      background: var(--green-deep);
+      box-shadow:
+        -2px -2px 8px rgba(31,110,82,0.25),
+        3px 3px 10px rgba(31,110,82,0.35);
+    }
+    .btn-stock {
+      background: var(--green);
+      color: #FFFFFF;
+      box-shadow:
+        -2px -2px 8px rgba(52,199,89,0.25),
+        3px 3px 10px rgba(52,199,89,0.35);
+    }
+    .btn-stock:active {
+      transform: scale(0.97);
+    }
+    .btn-stock.exito {
+      background: var(--green-deep);
+      box-shadow:
+        -2px -2px 8px rgba(31,110,82,0.25),
+        3px 3px 10px rgba(31,110,82,0.35);
+    }
+    .btn-accion:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* RIPPLE */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(0,0,0,0.14);
+      animation: rippleAnim 0.65s ease-out forwards;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .btn-pdf .ripple { background: rgba(255,255,255,0.4); }
+    .btn-stock .ripple { background: rgba(255,255,255,0.4); }
+    @keyframes rippleAnim {
+      to { transform: scale(2.8); opacity: 0; }
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(43,47,54,0);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      z-index: 1100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: background 0.4s ease, backdrop-filter 0.4s ease;
+    }
+    .modal-overlay.show {
+      display: flex;
+      background: rgba(43,47,54,0.35);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+    .modal-box {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 26px 22px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow:
+        -6px -6px 16px var(--shadow-light),
+        6px 6px 16px var(--shadow-dark);
+      opacity: 0;
+      transform: scale(0.06);
+      transition: opacity 0.4s ease, transform 0.48s cubic-bezier(.2,1.2,.3,1);
+    }
+    .modal-overlay.show .modal-box {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .modal-title {
+      font-family: 'Fraunces', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+    .modal-field {
+      margin-bottom: 16px;
+    }
+    .modal-field label {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .modal-field input {
+      width: 100%;
+      border: none;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+      box-shadow:
+        inset -2px -2px 6px var(--shadow-light),
+        inset 2px 2px 6px var(--shadow-dark);
+      transition: box-shadow 0.15s ease;
+    }
+    .modal-field input:focus {
+      box-shadow:
+        inset -3px -3px 8px var(--shadow-light),
+        inset 3px 3px 8px var(--shadow-dark);
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 22px; }
+    .modal-btn {
+      position: relative;
+      overflow: hidden;
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 0;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 14.5px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      isolation: isolate;
+    }
+    .modal-btn-cancelar {
+      background: var(--card);
+      color: var(--ink-soft);
+      box-shadow:
+        -3px -3px 8px var(--shadow-light),
+        3px 3px 8px var(--shadow-dark);
+    }
+    .modal-btn-cancelar:active {
+      box-shadow:
+        inset -2px -2px 6px var(--shadow-light),
+        inset 2px 2px 6px var(--shadow-dark);
+    }
+    .modal-btn-confirmar {
+      background: var(--blue);
+      color: #FFFFFF;
+      box-shadow:
+        -2px -2px 8px rgba(0,122,255,0.25),
+        3px 3px 10px rgba(0,122,255,0.35);
+    }
+    .modal-btn-confirmar:active {
+      transform: scale(0.96);
+    }
+    .modal-btn-peligro {
+      background: var(--brick);
+      color: #FFFFFF;
+      box-shadow:
+        -2px -2px 8px rgba(192,57,43,0.25),
+        3px 3px 10px rgba(192,57,43,0.35);
+    }
+    .modal-btn-peligro:active {
+      transform: scale(0.96);
+    }
+    .modal-btn-stock {
+      background: var(--green);
+      color: #FFFFFF;
+      box-shadow:
+        -2px -2px 8px rgba(52,199,89,0.25),
+        3px 3px 10px rgba(52,199,89,0.35);
+    }
+    .modal-btn-stock:active {
+      transform: scale(0.96);
+    }
+    .confirm-texto {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.5;
+      margin-bottom: 4px;
+    }
+    .confirm-texto strong {
+      font-weight: 600;
+      color: var(--brick);
+    }
+    .confirm-texto strong.verde {
+      color: var(--green-deep);
+    }
+    .confirm-aviso {
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    #modalEditar .modal-title { text-align: center; }
+    #modalEditar .modal-field label { text-align: center; }
+    .edit-motivo { font-size: 12.5px; font-weight: 500; color: var(--brick); text-align: center; margin: -12px 0 16px; }
+    .edit-motivo:empty { display: none; }
+
+    /* CLAVE */
+    .clave-overlay { position: fixed; inset: 0; z-index: 1200; background: var(--bg); display: none; align-items: center; justify-content: center; padding: 24px; }
+    .clave-overlay.show { display: flex; }
+    .clave-box { width: 100%; max-width: 340px; text-align: center; }
+    .clave-box .brand { justify-content: center; margin-bottom: 6px; }
+    .clave-box .brand-underline { margin: 6px auto 28px; width: 46px; animation: none; }
+    .clave-box input { width: 100%; border: none; background: var(--card); border-radius: 14px; padding: 15px 16px; font-family: 'IBM Plex Mono', monospace; font-size: 18px; letter-spacing: 4px; text-align: center; color: var(--ink); outline: none; box-shadow: inset -2px -2px 6px var(--shadow-light), inset 2px 2px 6px var(--shadow-dark); }
+    .clave-box input.mal { box-shadow: inset -2px -2px 6px var(--shadow-light), inset 2px 2px 6px var(--shadow-dark), 0 0 0 2px rgba(192,57,43,0.55); }
+    .clave-box .clave-nota { min-height: 20px; margin-top: 10px; font-size: 12.5px; color: var(--brick); }
+    .clave-box button { margin-top: 14px; width: 100%; border: none; border-radius: 14px; padding: 15px 0; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 15px; color: #FFFFFF; background: var(--blue); cursor: pointer; box-shadow: -2px -2px 8px rgba(0,122,255,0.25), 3px 3px 10px rgba(0,122,255,0.35); }
+    .clave-box button:active { transform: scale(0.97); }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 18px; left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background: var(--green-deep); color: #FFFFFF;
+      padding: 11px 20px; border-radius: 10px;
+      font-size: 13.5px; font-weight: 500;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s cubic-bezier(.22,1,.36,1);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+      max-width: 90%;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toast.error { background: var(--brick); }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast-check {
+      width: 14px; height: 14px;
+      flex-shrink: 0;
+    }
+    .toast-check circle {
+      stroke: #FFFFFF;
+      stroke-width: 2;
+      fill: none;
+      stroke-dasharray: 63;
+      stroke-dashoffset: 63;
+    }
+    .toast-check path {
+      stroke: #FFFFFF;
+      stroke-width: 2.4;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 16;
+      stroke-dashoffset: 16;
+    }
+    .toast.show .toast-check circle {
+      animation: drawCircle 0.45s ease forwards;
+    }
+    .toast.show .toast-check path {
+      animation: drawCheck 0.3s ease 0.4s forwards;
+    }
+    @keyframes drawCircle { to { stroke-dashoffset: 0; } }
+    @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head><body>
+
+  <div class="clave-overlay" id="claveOverlay">
+    <form class="clave-box" id="claveForm" autocomplete="off">
+      <div class="brand"><span class="brand-name">Cicada</span><span class="brand-mark">3301</span></div>
+      <div class="brand-underline"></div>
+      <input type="password" id="claveInput" inputmode="numeric" placeholder="Clave" aria-label="Clave">
+      <div class="clave-nota" id="claveNota"></div>
+      <button type="submit">Entrar</button>
+    </form>
+  </div>
+
+  <div class="page">
+    <header>
+      <div class="brand">
+        <span class="brand-name">Cicada</span>
+        <span class="brand-mark">3301</span>
+      </div>
+      <div class="brand-underline"></div>
+    </header>
+
+    <div class="info-card">
+      <div class="info-pulperia">Pulpería Herrera</div>
+      <div class="info-direccion">
+        Los Chiles, Punta Cortés<br>
+        300 metros Norte de la Escuela Punta Cortés
+      </div>
+      <div class="info-divider"></div>
+      <div class="info-contador">
+        <span class="num" id="contadorProductos">0</span>
+        <span class="lbl">productos en la lista</span>
+        <span class="live-dot" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="lista-titulo">Lista de Pedido</div>
+
+    <div class="lista-header">
+      <div class="col-cant"><span id="cantTexto">Cant.</span></div>
+      <div class="col-prod">Productos</div>
+      <div class="col-total" id="totalPedido"></div>
+    </div>
+
+    <ul class="productos-list" id="productosList"></ul>
+  </div>
+
+  <div class="acciones-bar">
+    <div class="acciones-inner">
+      <button class="btn-accion btn-vaciar" id="btnVaciar">Vaciar</button>
+      <button class="btn-accion btn-pdf" id="btnPDF">PDF</button>
+      <button class="btn-accion btn-stock" id="btnStock">Stock</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalEditar">
+    <div class="modal-box">
+      <div class="modal-title">Editar producto</div>
+      <div class="edit-motivo" id="editMotivo"></div>
+      <div class="modal-field">
+        <label for="editCantidad">Cantidad</label>
+        <input type="number" id="editCantidad" min="1">
+      </div>
+      <div class="modal-field">
+        <label for="editNombre">Producto</label>
+        <input type="text" id="editNombre">
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-cancelar" id="btnCancelarEdicion">Cancelar</button>
+        <button class="modal-btn modal-btn-confirmar" id="btnGuardarEdicion">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalVaciar">
+    <div class="modal-box">
+      <div class="modal-title">¿Vaciar la lista?</div>
+      <div class="confirm-texto" id="confirmTexto">
+        Se eliminarán <strong>0 productos</strong>.
+      </div>
+      <div class="confirm-aviso">Esta acción no se puede deshacer.</div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-cancelar" id="btnCancelarVaciar">Cancelar</button>
+        <button class="modal-btn modal-btn-peligro" id="btnConfirmarVaciar">Sí, vaciar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalPDF">
+    <div class="modal-box">
+      <div class="modal-title">¿Generar PDF?</div>
+      <div class="confirm-texto" id="confirmTextoPDF">
+        Se generará el PDF con <strong>0 productos</strong>.
+      </div>
+      <div class="confirm-aviso">Podrás descargarlo en tu dispositivo.</div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-cancelar" id="btnCancelarPDF">Cancelar</button>
+        <button class="modal-btn modal-btn-confirmar" id="btnConfirmarPDF">Generar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalStock">
+    <div class="modal-box">
+      <div class="modal-title">¿Registrar en stock?</div>
+      <div class="confirm-texto" id="confirmTextoStock">
+        Se registrarán <strong class="verde">0 productos</strong> como entrada de stock.
+      </div>
+      <div class="confirm-aviso">El inventario subirá automáticamente.</div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-cancelar" id="btnCancelarStock">Cancelar</button>
+        <button class="modal-btn modal-btn-stock" id="btnConfirmarStock">Sí, registrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">
+    <svg class="toast-check" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="M7 12.5l3 3 7-7"></path>
+    </svg>
+    <span id="toastMsg"></span>
+  </div>
+  <script>
+    // ============================================================
+    // CONEXIÓN CON APPS SCRIPT (desde GitHub Pages)
+    // Hace lo mismo que google.script.run, pero por internet, con clave.
+    // ============================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyP317hJUFkjrJhDLntn1sp3ktSrcGnSgJBTHQKWZtjyfLZ1sQVp95KSP-DsvtgUg1w/exec';
+    const CLAVE_GUARDADA = 'pedido_clave';
+    let pendientesClave = [];
+
+    function leerClave() { try { return localStorage.getItem(CLAVE_GUARDADA) || ''; } catch (e) { return ''; } }
+    function guardarClave(c) { try { localStorage.setItem(CLAVE_GUARDADA, c); } catch (e) {} }
+    function borrarClave() { try { localStorage.removeItem(CLAVE_GUARDADA); } catch (e) {} }
+
+    function pedirClave(nota) {
+      document.getElementById('claveNota').textContent = nota || '';
+      document.getElementById('claveInput').classList.toggle('mal', !!nota);
+      document.getElementById('claveOverlay').classList.add('show');
+      setTimeout(function() { document.getElementById('claveInput').focus(); }, 50);
+    }
+
+    function llamarServidor(accion, args, ok, falla) {
+      const clave = leerClave();
+      if (!clave) { pendientesClave.push([accion, args, ok, falla]); pedirClave(''); return; }
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ accion: accion, args: args, clave: clave }),
+        redirect: 'follow'
+      })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data && data.claveIncorrecta) {
+            borrarClave();
+            pendientesClave.push([accion, args, ok, falla]);
+            pedirClave('Esa clave no es la correcta');
+            return;
+          }
+          ok(data);
+        })
+        .catch(function(err) { falla(err); });
+    }
+
+    function crearLlamada() {
+      let ok = function() {}, falla = function() {};
+      const llamada = new Proxy({}, {
+        get: function(_, nombre) {
+          if (nombre === 'withSuccessHandler') return function(f) { ok = f; return llamada; };
+          if (nombre === 'withFailureHandler') return function(f) { falla = f; return llamada; };
+          return function() { llamarServidor(String(nombre), Array.prototype.slice.call(arguments), ok, falla); };
+        }
+      });
+      return llamada;
+    }
+
+    window.google = { script: { get run() { return crearLlamada(); } } };
+
+    document.getElementById('claveForm').addEventListener('submit', function(ev) {
+      ev.preventDefault();
+      const c = document.getElementById('claveInput').value.trim();
+      if (!c) return;
+      guardarClave(c);
+      document.getElementById('claveInput').value = '';
+      document.getElementById('claveOverlay').classList.remove('show');
+      const lista = pendientesClave; pendientesClave = [];
+      lista.forEach(function(p) { llamarServidor(p[0], p[1], p[2], p[3]); });
+    });
+  </script>
+
+  <script>
+    let filaActualEdicion = null;
+    let nombreActualEdicion = null;
+    let contadorActual = 0;
+    let totalActual = 0;
+
+    const CASCADE_DELAY = 100;
+    const CASCADE_DURATION = 450;
+
+    const LONG_PRESS_MS = 400;
+    const UMBRAL_PORCENTAJE = 0.50;
+    const DURACION_SUCCION_MS = 500;
+    const DURACION_CIERRE_MS = 300;
+
+    function _escaparAtributo_(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function construirSkeletons(cantidad) {
+      let html = '';
+      for (let i = 0; i < cantidad; i++) {
+        html += `
+          <li class="skeleton-item">
+            <div class="skeleton-cant"><div class="skeleton-bloque"></div></div>
+            <div class="skeleton-sep"><div class="barra"></div></div>
+            <div class="skeleton-nombre"><div class="skeleton-bloque"></div></div>
+          </li>
+        `;
+      }
+      return html;
+    }
+
+    function lanzarRipple(e) {
+      const btn = e.currentTarget;
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const span = document.createElement('span');
+      span.className = 'ripple';
+      span.style.width = span.style.height = size + 'px';
+      span.style.left = (e.clientX - rect.left - size / 2) + 'px';
+      span.style.top = (e.clientY - rect.top - size / 2) + 'px';
+      btn.appendChild(span);
+      setTimeout(function() { span.remove(); }, 650);
+    }
+
+    function animarContador(desde, hasta, duracion) {
+      const el = document.getElementById('contadorProductos');
+      if (desde === hasta) { el.innerText = hasta; return; }
+      const dur = duracion || 500;
+      const inicio = performance.now();
+      function paso(ahora) {
+        const t = Math.min(1, (ahora - inicio) / dur);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const valor = Math.round(desde + (hasta - desde) * ease);
+        el.innerText = valor;
+        if (t < 1) requestAnimationFrame(paso);
+      }
+      requestAnimationFrame(paso);
+    }
+
+    function vibrar_(ms) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(ms);
+      } catch (e) {}
+    }
+
+    // ============================================================
+    // TOTAL A PAGAR (costo de Inventario x cantidad)
+    // ============================================================
+    function formatearColones(n) {
+      return '₡' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function calcularTotal() {
+      let suma = 0;
+      document.querySelectorAll('.producto-item').forEach(function(li) {
+        const sub = Number(li.dataset.subtotal);
+        if (li.dataset.subtotal !== '' && isFinite(sub)) suma += sub;
+      });
+      return suma;
+    }
+
+    function mostrarTotal(desde, hasta, duracion) {
+      const el = document.getElementById('totalPedido');
+      const hay = document.querySelectorAll('.producto-item').length > 0;
+      if (!hay) { el.textContent = ''; totalActual = 0; return; }
+      totalActual = hasta;
+      if (desde === hasta || !duracion) { el.textContent = formatearColones(hasta); return; }
+      const inicio = performance.now();
+      function paso(ahora) {
+        const t = Math.min(1, (ahora - inicio) / duracion);
+        const ease = 1 - Math.pow(1 - t, 3);
+        el.textContent = formatearColones(desde + (hasta - desde) * ease);
+        if (t < 1) requestAnimationFrame(paso);
+      }
+      requestAnimationFrame(paso);
+    }
+
+    // El total queda a la misma distancia del borde derecho que "CANT." del izquierdo
+    function alinearTotal() {
+      const header = document.querySelector('.lista-header');
+      const cant = document.getElementById('cantTexto');
+      if (!header || !cant) return;
+      const h = header.getBoundingClientRect();
+      const c = cant.getBoundingClientRect();
+      document.getElementById('totalPedido').style.right = Math.max(0, Math.round(c.left - h.left)) + 'px';
+    }
+
+    function cargarLista() {
+      const list = document.getElementById('productosList');
+      list.innerHTML = construirSkeletons(3);
+
+      google.script.run
+        .withSuccessHandler(function(response) {
+          if (response.success) {
+            const total = response.productos.length;
+            const skeletons = list.querySelectorAll('.skeleton-item');
+
+            const renderYContar = function() {
+              renderizarProductos(response.productos);
+              const duracionContador = (total > 0)
+                ? (total * CASCADE_DELAY) + CASCADE_DURATION
+                : 500;
+              animarContador(contadorActual, total, duracionContador);
+              contadorActual = total;
+              mostrarTotal(totalActual, calcularTotal(), duracionContador);
+            };
+
+            if (skeletons.length > 0) {
+              skeletons.forEach(function(sk) { sk.classList.add('fade-out'); });
+              setTimeout(renderYContar, 300);
+            } else {
+              renderYContar();
+            }
+          } else {
+            list.innerHTML = '<li class="empty-state">Error: ' + response.message + '</li>';
+          }
+        })
+        .withFailureHandler(function(err) {
+          list.innerHTML = '<li class="empty-state">Error de conexión: ' + err + '</li>';
+        })
+        .obtenerListaPedido();
+    }
+
+    // ============================================================
+    // SISTEMA DE GESTO PARA ELIMINAR
+    // ============================================================
+    function configurarGestoEliminar(li) {
+      let longPressTimer = null;
+      let preparado = false;
+      let arrastrando = false;
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let anchoFila = 0;
+      let umbral = 0;
+      let activado = false;
+
+      const contenido = li.querySelector('.producto-contenido');
+
+      function resetEstado() {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+        preparado = false;
+        arrastrando = false;
+        activado = false;
+        currentX = 0;
+        contenido.style.transform = '';
+        li.classList.remove('preparado', 'arrastrando', 'activado');
+      }
+
+      function onTouchStart(e) {
+        if (e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        startX = touch.clientX;
+        startY = touch.clientY;
+        currentX = 0;
+        anchoFila = li.offsetWidth;
+        umbral = anchoFila * UMBRAL_PORCENTAJE;
+
+        longPressTimer = setTimeout(function() {
+          preparado = true;
+          li.classList.add('preparado');
+          vibrar_(30);
+        }, LONG_PRESS_MS);
+      }
+
+      function onTouchMove(e) {
+        if (e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        const dx = touch.clientX - startX;
+        const dy = touch.clientY - startY;
+
+        if (!preparado && !arrastrando) {
+          if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+          }
+          return;
+        }
+
+        if (preparado && !arrastrando) {
+          if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+            arrastrando = true;
+            li.classList.remove('preparado');
+            li.classList.add('arrastrando');
+          } else if (Math.abs(dy) > 10) {
+            resetEstado();
+            return;
+          }
+        }
+
+        if (arrastrando) {
+          e.preventDefault();
+          currentX = Math.max(0, dx);
+          contenido.style.transform = 'translateX(' + currentX + 'px)';
+
+          if (currentX >= umbral && !activado) {
+            activado = true;
+            li.classList.add('activado');
+            vibrar_(20);
+          } else if (currentX < umbral && activado) {
+            activado = false;
+            li.classList.remove('activado');
+          }
+        }
+      }
+
+      function onTouchEnd(e) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+
+        if (!arrastrando) {
+          resetEstado();
+          return;
+        }
+
+        if (activado) {
+          li.classList.add('chupando');
+          li.classList.remove('arrastrando');
+          const destino = anchoFila + 40;
+          contenido.style.transform = 'translateX(' + destino + 'px)';
+
+          setTimeout(function() {
+            const alto = li.offsetHeight;
+            li.style.maxHeight = alto + 'px';
+            li.style.transition = 'max-height ' + DURACION_CIERRE_MS + 'ms ease, opacity ' + DURACION_CIERRE_MS + 'ms ease';
+            requestAnimationFrame(function() {
+              li.style.maxHeight = '0px';
+              li.style.opacity = '0';
+            });
+
+            setTimeout(function() {
+              const fila = Number(li.dataset.fila);
+              const nombreBorrado = li.dataset.nombre;
+              const cantidadBorrada = li.dataset.cantidad;
+              li.remove();
+
+              // La hoja corre hacia arriba las filas de abajo: la pantalla también
+              document.querySelectorAll('.producto-item').forEach(function(otro) {
+                const f = Number(otro.dataset.fila);
+                if (f > fila) otro.dataset.fila = f - 1;
+              });
+
+              contadorActual = Math.max(0, contadorActual - 1);
+              document.getElementById('contadorProductos').innerText = contadorActual;
+              mostrarTotal(totalActual, calcularTotal(), 0);
+
+              google.script.run
+                .withSuccessHandler(function(resp) {
+                  if (!resp.success) {
+                    showToast('No se pudo eliminar: ' + resp.message, true);
+                    cargarLista();
+                  }
+                })
+                .withFailureHandler(function(err) {
+                  showToast('Error al eliminar: ' + err, true);
+                  cargarLista();
+                })
+                .eliminarProducto(fila, nombreBorrado, cantidadBorrada);
+            }, DURACION_CIERRE_MS + 20);
+          }, DURACION_SUCCION_MS);
+        } else {
+          li.classList.add('soltado-antes');
+          contenido.style.transform = 'translateX(0)';
+          setTimeout(function() {
+            li.classList.remove('soltado-antes', 'arrastrando', 'activado', 'preparado');
+            contenido.style.transform = '';
+          }, 320);
+        }
+
+        arrastrando = false;
+        preparado = false;
+        activado = false;
+        currentX = 0;
+      }
+
+      function onTouchCancel() {
+        resetEstado();
+      }
+
+      li.addEventListener('touchstart', onTouchStart, { passive: true });
+      li.addEventListener('touchmove', onTouchMove, { passive: false });
+      li.addEventListener('touchend', onTouchEnd, { passive: true });
+      li.addEventListener('touchcancel', onTouchCancel, { passive: true });
+    }
+
+    function crearFilaSegura(p) {
+      const li = document.createElement('li');
+      li.className = 'producto-item cascade-in';
+      li.dataset.fila = p.fila;
+      li.dataset.cantidad = p.cantidad;
+      li.dataset.nombre = p.nombre;
+      const tieneCosto = (p.costo !== null && p.costo !== undefined && isFinite(Number(p.costo)) && Number(p.costo) > 0);
+      li.dataset.subtotal = tieneCosto ? (Number(p.costo) * Number(p.cantidad)) : '';
+      li.dataset.motivo = tieneCosto ? '' : (p.motivo || '');
+
+      li.innerHTML = `
+        <div class="producto-fondo-degradado"></div>
+        <div class="producto-contenido">
+          <div class="producto-cantidad"></div>
+          <div class="producto-sep"><div class="barra"></div></div>
+          <div class="producto-nombre"></div>
+          <button class="btn-editar" aria-label="Editar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </button>
+        </div>
+      `;
+
+      li.querySelector('.producto-cantidad').textContent = p.cantidad;
+      li.querySelector('.producto-nombre').textContent = p.nombre;
+
+      const btnEditar = li.querySelector('.btn-editar');
+      if (!tieneCosto) btnEditar.classList.add('sin-costo');
+      btnEditar.addEventListener('click', function(ev) {
+        lanzarRipple(ev);
+        const fila = Number(li.dataset.fila);
+        const cantidad = li.dataset.cantidad;
+        const nombre = li.dataset.nombre;
+        abrirEdicion(fila, cantidad, nombre, btnEditar);
+      });
+
+      configurarGestoEliminar(li);
+
+      return li;
+    }
+
+    function renderizarProductos(productos) {
+      const list = document.getElementById('productosList');
+      list.innerHTML = '';
+
+      if (!productos || productos.length === 0) {
+        list.innerHTML = '<li class="empty-state">La lista está vacía.<br>Envía productos desde Loyverse para verlos aquí.</li>';
+        return;
+      }
+
+      productos.forEach(function(p, idx) {
+        const li = crearFilaSegura(p);
+        li.style.setProperty('--i', idx);
+        list.appendChild(li);
+      });
+    }
+
+    function abrirEdicion(fila, cantidad, nombre, btn) {
+      filaActualEdicion = fila;
+      nombreActualEdicion = nombre;
+      document.getElementById('editCantidad').value = cantidad;
+      document.getElementById('editNombre').value = nombre;
+      const liMotivo = btn ? btn.closest('.producto-item') : null;
+      document.getElementById('editMotivo').textContent = liMotivo ? (liMotivo.dataset.motivo || '') : '';
+
+      const overlay = document.getElementById('modalEditar');
+      const box = overlay.querySelector('.modal-box');
+
+      if (btn) btn.classList.add('girando');
+
+      overlay.style.visibility = 'hidden';
+      overlay.style.display = 'flex';
+      const boxRect = box.getBoundingClientRect();
+      overlay.style.display = '';
+      overlay.style.visibility = '';
+
+      if (btn) {
+        const btnRect = btn.getBoundingClientRect();
+        const originX = ((btnRect.left + btnRect.width / 2) - boxRect.left) / boxRect.width * 100;
+        const originY = ((btnRect.top + btnRect.height / 2) - boxRect.top) / boxRect.height * 100;
+        box.style.transformOrigin = originX + '% ' + originY + '%';
+      } else {
+        box.style.transformOrigin = '50% 50%';
+      }
+
+      setTimeout(function() {
+        if (btn) btn.classList.remove('girando');
+        overlay.classList.add('show');
+      }, 190);
+    }
+
+    function cerrarModal() {
+      document.getElementById('modalEditar').classList.remove('show');
+      filaActualEdicion = null;
+    }
+
+    function guardarEdicion(e) {
+      lanzarRipple(e);
+      if (!filaActualEdicion) return;
+
+      const cantidad = document.getElementById('editCantidad').value;
+      const nombre = document.getElementById('editNombre').value.trim();
+
+      if (!cantidad || cantidad <= 0) {
+        showToast('La cantidad debe ser mayor a 0', true);
+        return;
+      }
+      if (!nombre) {
+        showToast('El nombre del producto no puede estar vacío', true);
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(response) {
+          if (response.success) {
+            cerrarModal();
+            cargarLista();
+          } else {
+            showToast(response.message, true);
+          }
+        })
+        .withFailureHandler(function(err) {
+          showToast('Error al guardar: ' + err, true);
+        })
+        .actualizarProducto(filaActualEdicion, cantidad, nombre, nombreActualEdicion);
+    }
+
+    // ============================================================
+    // VACIAR LISTA
+    // ============================================================
+    function abrirConfirmacionVaciar(e) {
+      lanzarRipple(e);
+      const total = document.querySelectorAll('.producto-item').length;
+
+      if (total === 0) {
+        showToast('La lista ya está vacía', true);
+        return;
+      }
+
+      document.getElementById('confirmTexto').innerHTML =
+        'Se eliminarán <strong>' + total + ' producto' + (total === 1 ? '' : 's') + '</strong>.';
+
+      document.getElementById('modalVaciar').classList.add('show');
+    }
+
+    function cerrarConfirmacionVaciar() {
+      document.getElementById('modalVaciar').classList.remove('show');
+    }
+
+    function ejecutarVaciar(e) {
+      lanzarRipple(e);
+      cerrarConfirmacionVaciar();
+
+      const btn = document.getElementById('btnVaciar');
+      btn.disabled = true;
+      btn.innerText = 'Vaciando...';
+
+      const items = document.querySelectorAll('.producto-item');
+      items.forEach(function(li, idx) {
+        setTimeout(function() { li.classList.add('saliendo'); }, idx * 110);
+      });
+
+      const espera = items.length ? items.length * 110 + 550 : 0;
+
+      setTimeout(function() {
+        google.script.run
+          .withSuccessHandler(function(response) {
+            btn.disabled = false;
+            btn.innerText = 'Vaciar';
+            if (response.success) {
+              cargarLista();
+            } else {
+              showToast(response.message, true);
+            }
+          })
+          .withFailureHandler(function(err) {
+            btn.disabled = false;
+            btn.innerText = 'Vaciar';
+            showToast('Error al vaciar: ' + err, true);
+          })
+          .vaciarListaPedido();
+      }, espera);
+    }
+
+    // ============================================================
+    // GENERAR PDF
+    // ============================================================
+    function abrirConfirmacionPDF(e) {
+      lanzarRipple(e);
+      const total = document.querySelectorAll('.producto-item').length;
+
+      if (total === 0) {
+        showToast('No hay productos para generar el PDF', true);
+        return;
+      }
+
+      document.getElementById('confirmTextoPDF').innerHTML =
+        'Se generará el PDF con <strong>' + total + ' producto' + (total === 1 ? '' : 's') + '</strong>.';
+
+      document.getElementById('modalPDF').classList.add('show');
+    }
+
+    function cerrarConfirmacionPDF() {
+      document.getElementById('modalPDF').classList.remove('show');
+    }
+
+    function ejecutarGenerarPDF(e) {
+      lanzarRipple(e);
+      cerrarConfirmacionPDF();
+
+      const btn = document.getElementById('btnPDF');
+      btn.disabled = true;
+      btn.innerText = 'Generando...';
+
+      google.script.run
+        .withSuccessHandler(function(response) {
+          if (response.success) {
+            const bytes = response.pdf;
+            const nombre = response.nombreArchivo;
+
+            const blob = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = nombre;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+
+            btn.classList.add('exito');
+            btn.innerText = '✓ Listo';
+
+            setTimeout(function() {
+              btn.classList.remove('exito');
+              btn.innerText = 'PDF';
+              btn.disabled = false;
+            }, 1100);
+          } else {
+            btn.disabled = false;
+            btn.innerText = 'PDF';
+            showToast(response.message, true);
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerText = 'PDF';
+          showToast('Error al generar PDF: ' + err, true);
+        })
+        .generarPDFPedido();
+    }
+
+    // ============================================================
+    // REGISTRAR ENTRADA DE STOCK
+    // ============================================================
+    function abrirConfirmacionStock(e) {
+      lanzarRipple(e);
+      const total = document.querySelectorAll('.producto-item').length;
+
+      if (total === 0) {
+        showToast('No hay productos para registrar', true);
+        return;
+      }
+
+      document.getElementById('confirmTextoStock').innerHTML =
+        'Se registrarán <strong class="verde">' + total + ' producto' + (total === 1 ? '' : 's') + '</strong> como entrada de stock.';
+
+      document.getElementById('modalStock').classList.add('show');
+    }
+
+    function cerrarConfirmacionStock() {
+      document.getElementById('modalStock').classList.remove('show');
+    }
+
+    function ejecutarRegistrarStock(e) {
+      lanzarRipple(e);
+      cerrarConfirmacionStock();
+
+      const btn = document.getElementById('btnStock');
+      btn.disabled = true;
+      btn.innerText = 'Registrando...';
+
+      google.script.run
+        .withSuccessHandler(function(response) {
+          if (response.success) {
+            btn.classList.add('exito');
+            btn.innerText = '✓ Listo';
+            showToast(response.message, false);
+
+            setTimeout(function() {
+              btn.classList.remove('exito');
+              btn.innerText = 'Stock';
+              btn.disabled = false;
+            }, 1400);
+          } else {
+            btn.disabled = false;
+            btn.innerText = 'Stock';
+            showToast(response.message, true);
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerText = 'Stock';
+          showToast('Error al registrar: ' + err, true);
+        })
+        .registrarEntradaStock();
+    }
+
+    function showToast(message, isError) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').innerText = message;
+      toast.className = 'toast show' + (isError ? ' error' : '');
+      setTimeout(function() { toast.className = 'toast'; }, message.length > 60 ? 7000 : 3500);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('btnVaciar').addEventListener('click', abrirConfirmacionVaciar);
+      document.getElementById('btnPDF').addEventListener('click', abrirConfirmacionPDF);
+      document.getElementById('btnStock').addEventListener('click', abrirConfirmacionStock);
+
+      document.getElementById('btnCancelarEdicion').addEventListener('click', function(ev) {
+        lanzarRipple(ev);
+        cerrarModal();
+      });
+      document.getElementById('btnGuardarEdicion').addEventListener('click', guardarEdicion);
+
+      document.getElementById('btnCancelarVaciar').addEventListener('click', function(ev) {
+        lanzarRipple(ev);
+        cerrarConfirmacionVaciar();
+      });
+      document.getElementById('btnConfirmarVaciar').addEventListener('click', ejecutarVaciar);
+
+      document.getElementById('btnCancelarPDF').addEventListener('click', function(ev) {
+        lanzarRipple(ev);
+        cerrarConfirmacionPDF();
+      });
+      document.getElementById('btnConfirmarPDF').addEventListener('click', ejecutarGenerarPDF);
+
+      document.getElementById('btnCancelarStock').addEventListener('click', function(ev) {
+        lanzarRipple(ev);
+        cerrarConfirmacionStock();
+      });
+      document.getElementById('btnConfirmarStock').addEventListener('click', ejecutarRegistrarStock);
+
+      document.getElementById('modalEditar').addEventListener('click', function(ev) {
+        if (ev.target === this) cerrarModal();
+      });
+      document.getElementById('modalVaciar').addEventListener('click', function(ev) {
+        if (ev.target === this) cerrarConfirmacionVaciar();
+      });
+      document.getElementById('modalPDF').addEventListener('click', function(ev) {
+        if (ev.target === this) cerrarConfirmacionPDF();
+      });
+      document.getElementById('modalStock').addEventListener('click', function(ev) {
+        if (ev.target === this) cerrarConfirmacionStock();
+      });
+
+      document.addEventListener('keydown', function(ev) {
+        if (ev.key === 'Escape') {
+          cerrarModal();
+          cerrarConfirmacionVaciar();
+          cerrarConfirmacionPDF();
+          cerrarConfirmacionStock();
+        }
+      });
+
+      alinearTotal();
+      window.addEventListener('resize', alinearTotal);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(alinearTotal);
+
+      cargarLista();
+    });
+  </script>
+
+</body>
+</html>
